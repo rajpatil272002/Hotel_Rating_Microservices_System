@@ -1,0 +1,39 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: users-service
+          uri: lb://USERSERVICE      # use lb:// if using Eureka/Discovery
+          predicates:
+            - Path=/users/**
+
+        - id: ratings-service
+          uri: lb://RATINGSERVICE
+          predicates:
+            - Path=/ratings/**
+
+        - id: hotels-service
+          uri: lb://HOTELSERVICE
+          predicates:
+            - Path=/hotels/**
+
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: gateway,health,info,env
